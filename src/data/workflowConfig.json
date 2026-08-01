@@ -1,12 +1,12 @@
 {
-  "projectName": "Full-Stack Software Workflow",
-  "projectDescription": "End-to-end 22-step software engineering process with n8n automated webhooks",
-  "version": "1.0.0",
+  "projectName": "Project Discovery Data Collector",
+  "projectDescription": "Structured Intake Layer for n8n AI Processing Pipeline — Idea, Requirements, and User Flows",
+  "version": "2.0.0",
   "globalN8nConfig": {
     "baseUrl": "https://primary-production.up.railway.app/webhook/",
     "defaultHeaders": {
       "Content-Type": "application/json",
-      "X-Workflow-Source": "SoftwareStepper"
+      "X-Workflow-Source": "ProjectDiscoveryCollector"
     },
     "autoTriggerOnComplete": false
   },
@@ -15,533 +15,177 @@
     {
       "id": 1,
       "slug": "idea",
-      "title": "Idea",
-      "phase": "Discovery & Planning",
+      "title": "Step 1 — Idea",
+      "phase": "Data Ingestion Layer",
       "phaseNumber": 1,
-      "summary": "Brainstorming and defining the initial product vision.",
-      "description": "Formulate core problem statements, target audience, key value proposition, and initial product goals.",
+      "summary": "Data Collection Only: Store problem, idea, target users, pain points, and vision.",
+      "description": "Collect user answers exactly as provided. No AI rewriting, no assumptions, format consistency only.",
       "webhookUrl": "https://primary-production.up.railway.app/webhook/idea",
       "webhookMethod": "POST",
       "completed": false,
       "tasks": [
-        { "id": "t1-1", "title": "Define target audience persona", "completed": false },
-        { "id": "t1-2", "title": "Identify core pain points to solve", "completed": false },
-        { "id": "t1-3", "title": "Draft 1-page vision statement", "completed": false }
+        { "id": "t1-1", "title": "Define problem statement", "completed": false },
+        { "id": "t1-2", "title": "Describe idea in simple terms", "completed": false },
+        { "id": "t1-3", "title": "Identify target users & pain points", "completed": false },
+        { "id": "t1-4", "title": "State initial product vision", "completed": false }
       ],
       "fields": [
-        { "key": "ideaTitle", "label": "Product Idea Name", "type": "text", "placeholder": "e.g. AI Workflow Assistant" },
-        { "key": "problemStatement", "label": "Problem Statement", "type": "textarea", "placeholder": "Describe the main problem being addressed..." },
-        { "key": "targetMarket", "label": "Target Audience", "type": "text", "placeholder": "e.g. Software engineers, Product managers" }
+        {
+          "key": "problem",
+          "label": "1. What problem are we trying to solve?",
+          "type": "textarea",
+          "placeholder": "Enter problem description..."
+        },
+        {
+          "key": "idea",
+          "label": "2. What is your idea in simple terms?",
+          "type": "textarea",
+          "placeholder": "Describe your core product idea..."
+        },
+        {
+          "key": "target_users",
+          "label": "3. Who are the target users?",
+          "type": "text",
+          "placeholder": "e.g., Small business owners, freelance designers..."
+        },
+        {
+          "key": "pain_points",
+          "label": "4. What are the main pain points?",
+          "type": "textarea",
+          "placeholder": "List main frustrations or friction points..."
+        },
+        {
+          "key": "vision",
+          "label": "5. What is your initial product vision?",
+          "type": "textarea",
+          "placeholder": "Describe initial long-term vision..."
+        }
       ],
       "formData": {
-        "ideaTitle": "AI-Powered Workflow Automation Tool",
-        "problemStatement": "Engineering teams waste hours manually coordinating tasks across tools without automated webhook triggers.",
-        "targetMarket": "DevOps Engineers, Software Developers, Project Leads"
+        "problem": "",
+        "idea": "",
+        "target_users": "",
+        "pain_points": "",
+        "vision": ""
       }
     },
     {
       "id": 2,
-      "slug": "requirements-analysis",
-      "title": "Requirements Analysis",
-      "phase": "Discovery & Planning",
+      "slug": "requirements",
+      "title": "Step 2 — Requirements",
+      "phase": "Data Ingestion Layer",
       "phaseNumber": 1,
-      "summary": "Gathering functional and non-functional requirements.",
-      "description": "List core user requirements, system constraints, performance requirements, and compliance rules.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/requirements-analysis",
+      "summary": "Data Collection Only: Store system features, user actions, rules, constraints, MVP scope.",
+      "description": "Store raw user input only. No grouping, no restructuring, no assumptions, no feature generation.",
+      "webhookUrl": "https://primary-production.up.railway.app/webhook/requirements",
       "webhookMethod": "POST",
       "completed": false,
       "tasks": [
-        { "id": "t2-1", "title": "List functional user stories", "completed": false },
-        { "id": "t2-2", "title": "Specify non-functional SLAs and limits", "completed": false },
-        { "id": "t2-3", "title": "Define success criteria and KPIs", "completed": false }
+        { "id": "t2-1", "title": "List required features & system capabilities", "completed": false },
+        { "id": "t2-2", "title": "Define user actions per user type", "completed": false },
+        { "id": "t2-3", "title": "Specify rules, constraints & MVP boundaries", "completed": false }
       ],
       "fields": [
-        { "key": "userStories", "label": "Key Functional Requirements", "type": "textarea", "placeholder": "As a user, I want to..." },
-        { "key": "nonFunctional", "label": "Non-Functional SLA Requirements", "type": "textarea", "placeholder": "<100ms response, 99.9% uptime" }
+        {
+          "key": "features",
+          "label": "1. What should the system allow users to do? / Main features required",
+          "type": "textarea",
+          "placeholder": "List core system capabilities..."
+        },
+        {
+          "key": "user_actions",
+          "label": "2. What actions should each user type perform?",
+          "type": "textarea",
+          "placeholder": "Describe user actions for admins, members, guests..."
+        },
+        {
+          "key": "rules",
+          "label": "3. What rules must the system follow?",
+          "type": "textarea",
+          "placeholder": "Business logic, validation rules, compliance..."
+        },
+        {
+          "key": "constraints",
+          "label": "4. What constraints exist?",
+          "type": "textarea",
+          "placeholder": "Technical, budget, platform, or timeline constraints..."
+        },
+        {
+          "key": "mvp_included",
+          "label": "5. What is included in MVP?",
+          "type": "textarea",
+          "placeholder": "Must-have features for initial release..."
+        },
+        {
+          "key": "mvp_excluded",
+          "label": "6. What is excluded from MVP?",
+          "type": "textarea",
+          "placeholder": "Out-of-scope features saved for post-MVP..."
+        }
       ],
       "formData": {
-        "userStories": "1. User can trigger webhooks per step.\n2. User can view live response JSON.\n3. User can export project state.",
-        "nonFunctional": "Sub-second UI response, dark modern UI, persistent local storage."
+        "features": "",
+        "user_actions": "",
+        "rules": "",
+        "constraints": "",
+        "mvp_included": "",
+        "mvp_excluded": ""
       }
     },
     {
       "id": 3,
-      "slug": "project-planning",
-      "title": "Project Planning",
-      "phase": "Discovery & Planning",
+      "slug": "user_flows",
+      "title": "Step 3 — User Flows",
+      "phase": "Data Ingestion Layer",
       "phaseNumber": 1,
-      "summary": "Roadmapping, sprints, milestones, and resource allocation.",
-      "description": "Establish development timeline, phase milestones, delivery estimates, and task dependencies.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/project-planning",
+      "summary": "Data Collection Only: Store main journey, entry behavior, actions, responses, error cases.",
+      "description": "Store answers as-is. Do NOT convert into flows, do NOT structure steps, do NOT infer logic.",
+      "webhookUrl": "https://primary-production.up.railway.app/webhook/user_flows",
       "webhookMethod": "POST",
       "completed": false,
       "tasks": [
-        { "id": "t3-1", "title": "Break project down into milestone sprints", "completed": false },
-        { "id": "t3-2", "title": "Assign development roles and team leads", "completed": false },
-        { "id": "t3-3", "title": "Set target release deadline date", "completed": false }
+        { "id": "t3-1", "title": "Describe primary user journey path", "completed": false },
+        { "id": "t3-2", "title": "Define entry behavior & action responses", "completed": false },
+        { "id": "t3-3", "title": "Specify error cases & failure handling", "completed": false }
       ],
       "fields": [
-        { "key": "sprintSchedule", "label": "Sprint Breakdown", "type": "textarea", "placeholder": "Sprint 1: Core Setup, Sprint 2: Webhooks..." },
-        { "key": "targetReleaseDate", "label": "Target Release Date", "type": "text", "placeholder": "2026-09-01" }
+        {
+          "key": "main_journey",
+          "label": "1. What is the main user journey?",
+          "type": "textarea",
+          "placeholder": "Describe the core end-to-end journey..."
+        },
+        {
+          "key": "entry_behavior",
+          "label": "2. What happens when the user enters the system?",
+          "type": "textarea",
+          "placeholder": "First screen, auth state, landing state..."
+        },
+        {
+          "key": "user_actions",
+          "label": "3. What actions can users perform?",
+          "type": "textarea",
+          "placeholder": "Clicks, form submissions, navigation..."
+        },
+        {
+          "key": "system_responses",
+          "label": "4. What happens after each action?",
+          "type": "textarea",
+          "placeholder": "Feedback messages, state changes, redirects..."
+        },
+        {
+          "key": "error_cases",
+          "label": "5. What happens when errors occur?",
+          "type": "textarea",
+          "placeholder": "Validation failures, network timeouts, edge cases..."
+        }
       ],
       "formData": {
-        "sprintSchedule": "Sprint 1: Architecture & Data Schema\nSprint 2: UI Stepper & n8n Integration\nSprint 3: Testing & Deployment",
-        "targetReleaseDate": "2026-09-15"
-      }
-    },
-    {
-      "id": 4,
-      "slug": "user-flow",
-      "title": "User Flow",
-      "phase": "Discovery & Planning",
-      "phaseNumber": 1,
-      "summary": "Mapping complete user journeys and page transitions.",
-      "description": "Define end-to-end user navigation pathways, decision nodes, and action entry points.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/user-flow",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t4-1", "title": "Map primary onboarding journey", "completed": false },
-        { "id": "t4-2", "title": "Design step navigation & action state transitions", "completed": false },
-        { "id": "t4-3", "title": "Identify edge-case recovery paths", "completed": false }
-      ],
-      "fields": [
-        { "key": "primaryFlowSteps", "label": "Primary User Path", "type": "textarea", "placeholder": "1. Open Stepper -> 2. Edit Step Form -> 3. Trigger n8n Webhook" }
-      ],
-      "formData": {
-        "primaryFlowSteps": "Landing -> View Step 1 -> Complete Checklist -> Configure Webhook -> Trigger n8n -> Move to Next Step"
-      }
-    },
-    {
-      "id": 5,
-      "slug": "database-design",
-      "title": "Database Design",
-      "phase": "Architecture & Design",
-      "phaseNumber": 2,
-      "summary": "Data modeling, entity relations, and schema definitions.",
-      "description": "Structure tables/collections, define primary/foreign keys, indexes, and normalization levels.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/database-design",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t5-1", "title": "Draw ERD diagram for key entities", "completed": false },
-        { "id": "t5-2", "title": "Define fields, data types, and index constraints", "completed": false },
-        { "id": "t5-3", "title": "Plan data migration and seed data strategy", "completed": false }
-      ],
-      "fields": [
-        { "key": "dbType", "label": "Database Engine", "type": "select", "options": ["PostgreSQL", "Firestore", "MongoDB", "MySQL", "SQLite"], "defaultValue": "PostgreSQL" },
-        { "key": "tablesSchema", "label": "Core Entities Schema", "type": "textarea", "placeholder": "Users(id, email), Steps(id, title, payload)..." }
-      ],
-      "formData": {
-        "dbType": "PostgreSQL",
-        "tablesSchema": "Projects (id, name, created_at)\nSteps (id, project_id, title, status, form_data)\nWebhookLogs (id, step_id, status, duration_ms, response_data)"
-      }
-    },
-    {
-      "id": 6,
-      "slug": "system-design",
-      "title": "System Design",
-      "phase": "Architecture & Design",
-      "phaseNumber": 2,
-      "summary": "Designing high-level system architecture and API design.",
-      "description": "Outline client-server topology, microservices, messaging queues, proxy layers, and caching strategies.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/system-design",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t6-1", "title": "Draft high-level architecture overview", "completed": false },
-        { "id": "t6-2", "title": "Specify API protocol (REST / WebSockets / GraphQL)", "completed": false },
-        { "id": "t6-3", "title": "Design error handling and retry mechanisms", "completed": false }
-      ],
-      "fields": [
-        { "key": "architectureType", "label": "Architecture Pattern", "type": "text", "placeholder": "e.g. Modular Monolith / Microservices" },
-        { "key": "apiContracts", "label": "API Routes / Endpoints Summary", "type": "textarea", "placeholder": "/api/webhook-proxy, /api/workflow..." }
-      ],
-      "formData": {
-        "architectureType": "Full-stack React SPA with Express Proxy Backend & n8n Automation Engine",
-        "apiContracts": "POST /api/webhook-proxy -> Forwards webhook payload to n8n instance safely with logs."
-      }
-    },
-    {
-      "id": 7,
-      "slug": "choose-tech-stack",
-      "title": "Choose Tech Stack",
-      "phase": "Architecture & Design",
-      "phaseNumber": 2,
-      "summary": "Selecting languages, frameworks, libraries, and cloud infrastructure.",
-      "description": "Evaluate technologies based on developer productivity, ecosystem support, performance, and scaling.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/choose-tech-stack",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t7-1", "title": "Select Frontend Framework & UI Engine", "completed": false },
-        { "id": "t7-2", "title": "Select Backend Runtime & Server Engine", "completed": false },
-        { "id": "t7-3", "title": "Select Workflow & Automation Platform", "completed": false }
-      ],
-      "fields": [
-        { "key": "frontendStack", "label": "Frontend Technologies", "type": "text", "placeholder": "React 19, TypeScript, Tailwind CSS 4, Motion" },
-        { "key": "backendStack", "label": "Backend Technologies", "type": "text", "placeholder": "Express, Node.js, TSX, esbuild" },
-        { "key": "automationStack", "label": "Workflow Engine", "type": "text", "placeholder": "n8n Webhook Engine" }
-      ],
-      "formData": {
-        "frontendStack": "React 19, TypeScript, Tailwind CSS v4, Motion, Lucide Icons",
-        "backendStack": "Node.js, Express, TSX, esbuild, Vite",
-        "automationStack": "n8n Self-Hosted / Cloud Webhooks"
-      }
-    },
-    {
-      "id": 8,
-      "slug": "project-setup",
-      "title": "Project Setup",
-      "phase": "Architecture & Design",
-      "phaseNumber": 2,
-      "summary": "Repository initialization, folder hierarchy, and build tools.",
-      "description": "Configure Git, environment variables, linter rules, build scripts, and local developer environment.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/project-setup",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t8-1", "title": "Initialize Git repo and branch protection rules", "completed": false },
-        { "id": "t8-2", "title": "Set up TypeScript & Vite compiler configs", "completed": false },
-        { "id": "t8-3", "title": "Configure .env.example with environment variables", "completed": false }
-      ],
-      "fields": [
-        { "key": "repoUrl", "label": "Repository URL", "type": "text", "placeholder": "https://github.com/org/repo" },
-        { "key": "envVars", "label": "Declared Environment Variables", "type": "textarea", "placeholder": "PORT=3000, GEMINI_API_KEY=..." }
-      ],
-      "formData": {
-        "repoUrl": "https://github.com/aero1code/software-workflow-stepper",
-        "envVars": "PORT=3000\nNODE_ENV=development\nAPP_URL=https://ais-dev.run.app"
-      }
-    },
-    {
-      "id": 9,
-      "slug": "ui-ux-design",
-      "title": "UI/UX Design",
-      "phase": "Architecture & Design",
-      "phaseNumber": 2,
-      "summary": "Design systems, wireframes, component libraries, and interactive prototypes.",
-      "description": "Craft accessible color palettes, typography scales, responsive layouts, micro-interactions, and component variants.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/ui-ux-design",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t9-1", "title": "Define dark modern color palette & typography scale", "completed": false },
-        { "id": "t9-2", "title": "Design stepper node status visuals (completed, active, upcoming)", "completed": false },
-        { "id": "t9-3", "title": "Create component specs for step forms & webhook panels", "completed": false }
-      ],
-      "fields": [
-        { "key": "designSystemName", "label": "Design System Theme", "type": "text", "placeholder": "CyberViolet Dark UI" },
-        { "key": "primaryAccentColor", "label": "Primary Accent Hex", "type": "text", "placeholder": "#6366f1" }
-      ],
-      "formData": {
-        "designSystemName": "Ultra-Modern Dark Obsidian with Violet/Indigo Accents",
-        "primaryAccentColor": "#6366f1"
-      }
-    },
-    {
-      "id": 10,
-      "slug": "frontend-development",
-      "title": "Frontend Development",
-      "phase": "Core Engineering",
-      "phaseNumber": 3,
-      "summary": "Building UI components, state management, and page layouts.",
-      "description": "Implement interactive step components, stepper horizontal track, dynamic form renderer, and live feedback UI.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/frontend-development",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t10-1", "title": "Build responsive horizontal stepper header with status nodes", "completed": false },
-        { "id": "t10-2", "title": "Build dynamic step content viewer and tab views", "completed": false },
-        { "id": "t10-3", "title": "Implement client state manager with localStorage sync", "completed": false }
-      ],
-      "fields": [
-        { "key": "frontendComponents", "label": "Key Components Built", "type": "textarea", "placeholder": "StepperHeader, StepContent, N8nWebhookPanel..." }
-      ],
-      "formData": {
-        "frontendComponents": "StepperHeader.tsx, StepContent.tsx, N8nWebhookPanel.tsx, StepDataForm.tsx, JsonConfigModal.tsx"
-      }
-    },
-    {
-      "id": 11,
-      "slug": "backend-development",
-      "title": "Backend Development",
-      "phase": "Core Engineering",
-      "phaseNumber": 3,
-      "summary": "Building API endpoints, middleware, and business logic.",
-      "description": "Implement server routing, webhook forwarding proxy, request validation, and error log formatting.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/backend-development",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t11-1", "title": "Create Express backend server in server.ts", "completed": false },
-        { "id": "t11-2", "title": "Implement /api/webhook-proxy endpoint with timeout & error handling", "completed": false },
-        { "id": "t11-3", "title": "Configure Vite middleware integration for development", "completed": false }
-      ],
-      "fields": [
-        { "key": "backendRoutes", "label": "Backend Endpoints Implemented", "type": "textarea", "placeholder": "POST /api/webhook-proxy, GET /api/health" }
-      ],
-      "formData": {
-        "backendRoutes": "POST /api/webhook-proxy (Forwards payload to n8n, captures latency and response body)\nGET /api/health"
-      }
-    },
-    {
-      "id": 12,
-      "slug": "database-implementation",
-      "title": "Database Implementation",
-      "phase": "Core Engineering",
-      "phaseNumber": 3,
-      "summary": "Executing database migrations, models, ORMs, and indexes.",
-      "description": "Initialize database connection strings, model definitions, ORM migrations, and seed scripts.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/database-implementation",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t12-1", "title": "Define database schemas / ORM models", "completed": false },
-        { "id": "t12-2", "title": "Run initial migration scripts", "completed": false },
-        { "id": "t12-3", "title": "Seed default workflow steps configuration", "completed": false }
-      ],
-      "fields": [
-        { "key": "ormName", "label": "ORM / Query Builder", "type": "text", "placeholder": "Drizzle / Prisma / Native client" },
-        { "key": "migrationStatus", "label": "Migration Status", "type": "text", "placeholder": "Applied 0001_initial_schema" }
-      ],
-      "formData": {
-        "ormName": "TypeScript Interfaces & Local/Server JSON Store",
-        "migrationStatus": "Workflow steps seeded with 22 initial stages."
-      }
-    },
-    {
-      "id": 13,
-      "slug": "frontend-backend-integration",
-      "title": "Frontend ↔ Backend Integration",
-      "phase": "Core Engineering",
-      "phaseNumber": 3,
-      "summary": "Connecting UI to API routes and handling data state.",
-      "description": "Wire frontend fetch service to backend API, handle request loading, error fallbacks, and response parsing.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/frontend-backend-integration",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t13-1", "title": "Connect N8nWebhookPanel to /api/webhook-proxy", "completed": false },
-        { "id": "t13-2", "title": "Verify payload compilation and response rendering", "completed": false },
-        { "id": "t13-3", "title": "Test asynchronous response latency tracking", "completed": false }
-      ],
-      "fields": [
-        { "key": "integrationEndpoints", "label": "Integrated API Services", "type": "textarea", "placeholder": "WebhookProxyService -> /api/webhook-proxy" }
-      ],
-      "formData": {
-        "integrationEndpoints": "Client fetch call -> Express proxy server -> External n8n Webhook URL"
-      }
-    },
-    {
-      "id": 14,
-      "slug": "authentication",
-      "title": "Authentication",
-      "phase": "Core Engineering",
-      "phaseNumber": 3,
-      "summary": "Implementing user login, sessions, JWT/OAuth, and security headers.",
-      "description": "Configure security headers, authorization tokens, access control roles, and webhook secret signatures.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/authentication",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t14-1", "title": "Set up Authorization headers for n8n webhooks", "completed": false },
-        { "id": "t14-2", "title": "Configure custom header injection (X-N8N-API-KEY)", "completed": false },
-        { "id": "t14-3", "title": "Enforce secure key masking in UI fields", "completed": false }
-      ],
-      "fields": [
-        { "key": "authStrategy", "label": "Auth Strategy", "type": "text", "placeholder": "Bearer Token / API Key / HMAC Signature" },
-        { "key": "headerKey", "label": "Default Header Key", "type": "text", "placeholder": "Authorization" }
-      ],
-      "formData": {
-        "authStrategy": "Custom Header Token Injection & HMAC Webhook Signatures",
-        "headerKey": "Authorization: Bearer <token>"
-      }
-    },
-    {
-      "id": 15,
-      "slug": "feature-development",
-      "title": "Feature Development",
-      "phase": "Quality & Delivery",
-      "phaseNumber": 4,
-      "summary": "Building domain-specific business features and workflows.",
-      "description": "Build n8n custom payload editors, workflow state export/import, step search, and execution history logs.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/feature-development",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t15-1", "title": "Build JSON Config Manager modal", "completed": false },
-        { "id": "t15-2", "title": "Add Webhook Execution History log viewer", "completed": false },
-        { "id": "t15-3", "title": "Add auto-trigger options and step jump bar", "completed": false }
-      ],
-      "fields": [
-        { "key": "completedFeatures", "label": "Key Features Delivered", "type": "textarea", "placeholder": "JSON state editor, n8n webhook proxy, execution logs..." }
-      ],
-      "formData": {
-        "completedFeatures": "1. Interactive 22-step visual stepper\n2. n8n webhook execution panel per step\n3. Full JSON config import/export\n4. Server webhook proxy"
-      }
-    },
-    {
-      "id": 16,
-      "slug": "testing",
-      "title": "Testing",
-      "phase": "Quality & Delivery",
-      "phaseNumber": 4,
-      "summary": "Unit testing, integration testing, end-to-end suite, and manual QA.",
-      "description": "Run build verification, syntax checks, mock webhook responses, and UI responsive testing across screen sizes.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/testing",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t16-1", "title": "Run TypeScript linting via tsc --noEmit", "completed": false },
-        { "id": "t16-2", "title": "Run full compilation check via compile_applet", "completed": false },
-        { "id": "t16-3", "title": "Test n8n webhook triggers with mock payloads", "completed": false }
-      ],
-      "fields": [
-        { "key": "testCoverage", "label": "Test Coverage / Verification Status", "type": "text", "placeholder": "100% build pass, 0 type errors" }
-      ],
-      "formData": {
-        "testCoverage": "Full TypeScript compilation verified, zero lint errors, backend proxy verified."
-      }
-    },
-    {
-      "id": 17,
-      "slug": "debugging",
-      "title": "Debugging",
-      "phase": "Quality & Delivery",
-      "phaseNumber": 4,
-      "summary": "Root cause analysis, fixing runtime bugs, and edge case fixes.",
-      "description": "Investigate console logs, network latency, payload parsing errors, and UI alignment issues.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/debugging",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t17-1", "title": "Check network panel for failed CORS or 500 errors", "completed": false },
-        { "id": "t17-2", "title": "Verify fallback behavior for missing webhook URLs", "completed": false },
-        { "id": "t17-3", "title": "Ensure state persistence recovers cleanly on page reload", "completed": false }
-      ],
-      "fields": [
-        { "key": "resolvedIssues", "label": "Resolved Issues Log", "type": "textarea", "placeholder": "Fixed CORS issue via server proxy..." }
-      ],
-      "formData": {
-        "resolvedIssues": "Proxied external webhook calls through server.ts to prevent browser CORS blocks."
-      }
-    },
-    {
-      "id": 18,
-      "slug": "optimization",
-      "title": "Optimization",
-      "phase": "Quality & Delivery",
-      "phaseNumber": 4,
-      "summary": "Performance tuning, bundle size reduction, and render efficiency.",
-      "description": "Optimize React re-renders, lazy-load heavy modals, bundle scripts with esbuild, and streamline CSS output.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/optimization",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t18-1", "title": "Optimize CSS utilities with Tailwind v4", "completed": false },
-        { "id": "t18-2", "title": "Bundle server script with esbuild for ultra-fast startup", "completed": false },
-        { "id": "t18-3", "title": "Ensure sub-second step transition animations", "completed": false }
-      ],
-      "fields": [
-        { "key": "bundleMetrics", "label": "Build Optimization Metrics", "type": "text", "placeholder": "Bundle < 250KB gzip" }
-      ],
-      "formData": {
-        "bundleMetrics": "Fast esbuild CommonJS single file server output, optimized Vite React SPA client."
-      }
-    },
-    {
-      "id": 19,
-      "slug": "security-review",
-      "title": "Security Review",
-      "phase": "Quality & Delivery",
-      "phaseNumber": 4,
-      "summary": "Vulnerability scanning, secret sanitization, and compliance audit.",
-      "description": "Verify environment variables sanitation, prevent secret leaks in public Git files, and sanitize user inputs.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/security-review",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t19-1", "title": "Audit .env.example for exposed credentials", "completed": false },
-        { "id": "t19-2", "title": "Sanitize JSON payload representations before displaying", "completed": false },
-        { "id": "t19-3", "title": "Set secure user-agent and timeout guards on webhook proxy", "completed": false }
-      ],
-      "fields": [
-        { "key": "securityAuditStatus", "label": "Security Audit Result", "type": "text", "placeholder": "Passed - Zero plain text keys exposed" }
-      ],
-      "formData": {
-        "securityAuditStatus": "Passed. Secrets managed securely via environment variables."
-      }
-    },
-    {
-      "id": 20,
-      "slug": "deployment",
-      "title": "Deployment",
-      "phase": "Operations & Maintenance",
-      "phaseNumber": 5,
-      "summary": "Containerization, CI/CD pipelines, and cloud production release.",
-      "description": "Build production assets into dist/, start Cloud Run container, and verify live production endpoints.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/deployment",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t20-1", "title": "Build production bundle with npm run build", "completed": false },
-        { "id": "t20-2", "title": "Deploy to Cloud Run container on port 3000", "completed": false },
-        { "id": "t20-3", "title": "Verify production health endpoint at /api/health", "completed": false }
-      ],
-      "fields": [
-        { "key": "deploymentUrl", "label": "Live Production URL", "type": "text", "placeholder": "https://your-app.run.app" },
-        { "key": "containerImage", "label": "Container Image", "type": "text", "placeholder": "gcr.io/cloudrun/app:v1.0" }
-      ],
-      "formData": {
-        "deploymentUrl": "https://ais-dev-aonw2774kizdrhl6ozeilh-573287859862.europe-west1.run.app",
-        "containerImage": "Cloud Run Container v1.0.0"
-      }
-    },
-    {
-      "id": 21,
-      "slug": "monitoring",
-      "title": "Monitoring",
-      "phase": "Operations & Maintenance",
-      "phaseNumber": 5,
-      "summary": "Uptime tracking, error alerts, telemetry, and performance logs.",
-      "description": "Monitor webhook execution success rates, system latency, server memory usage, and error spikes.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/monitoring",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t21-1", "title": "Set up webhook response time alerts", "completed": false },
-        { "id": "t21-2", "title": "Monitor server proxy health and uptime logs", "completed": false },
-        { "id": "t21-3", "title": "Track completed steps metrics across sessions", "completed": false }
-      ],
-      "fields": [
-        { "key": "monitoringTool", "label": "Monitoring Platform", "type": "text", "placeholder": "n8n Workflows + Cloud Logging" }
-      ],
-      "formData": {
-        "monitoringTool": "n8n Telemetry Workflows & Execution Logs Inspector"
-      }
-    },
-    {
-      "id": 22,
-      "slug": "maintenance-and-updates",
-      "title": "Maintenance & Updates",
-      "phase": "Operations & Maintenance",
-      "phaseNumber": 5,
-      "summary": "Dependency upgrades, feature iterations, and feedback loops.",
-      "description": "Apply security patches, update n8n workflow integrations, update JSON data definitions, and iterate user features.",
-      "webhookUrl": "https://primary-production.up.railway.app/webhook/maintenance-and-updates",
-      "webhookMethod": "POST",
-      "completed": false,
-      "tasks": [
-        { "id": "t22-1", "title": "Review n8n execution history logs for failed triggers", "completed": false },
-        { "id": "t22-2", "title": "Update workflow data schema in JSON Manager", "completed": false },
-        { "id": "t22-3", "title": "Export backup configuration JSON file", "completed": false }
-      ],
-      "fields": [
-        { "key": "maintenanceSchedule", "label": "Next Maintenance Window", "type": "text", "placeholder": "Weekly automated dependency review" }
-      ],
-      "formData": {
-        "maintenanceSchedule": "Continuous deployment with automated n8n webhook notifications."
+        "main_journey": "",
+        "entry_behavior": "",
+        "user_actions": "",
+        "system_responses": "",
+        "error_cases": ""
       }
     }
   ],

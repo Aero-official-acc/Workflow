@@ -4,9 +4,10 @@ import {
 } from '../types';
 import { StepIllustration } from './StepIllustration';
 import { StepDataForm } from './StepDataForm';
+import { buildStepPayload } from '../utils/payloadBuilder';
 import { 
   CheckSquare, Square, Plus, Trash2, Sliders, Zap, 
-  Download, ArrowLeft, ArrowRight, CheckCircle2, FileJson, Check, Loader2 
+  Download, ArrowLeft, ArrowRight, CheckCircle2, Check, Loader2, Sparkles, AlertCircle 
 } from 'lucide-react';
 
 interface StepContentProps {
@@ -37,7 +38,7 @@ export const StepContent: React.FC<StepContentProps> = ({
   onSelectStep,
   logs,
 }) => {
-  const [activeTab, setActiveTab] = useState<'checklist' | 'form'>('checklist');
+  const [activeTab, setActiveTab] = useState<'form' | 'checklist'>('form');
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [isTriggering, setIsTriggering] = useState(false);
   const [automationSuccess, setAutomationSuccess] = useState<string | null>(null);
@@ -51,58 +52,32 @@ export const StepContent: React.FC<StepContentProps> = ({
     setNewTaskTitle('');
   };
 
-  const compiledPayload = {
-    event: "workflow_step_triggered",
-    timestamp: new Date().toISOString(),
-    step: {
-      id: step.id,
-      slug: step.slug,
-      title: step.title,
-      phase: step.phase,
-      phaseNumber: step.phaseNumber,
-      completed: step.completed,
-    },
-    tasks: step.tasks,
-    formData: step.formData,
-  };
+  const rawStepPayload = buildStepPayload(step);
 
-  // Download individual Step JSON file containing checklist, text data, webhook url, and payload
+  // Download raw input JSON formatted precisely for n8n ingestion
   const handleDownloadStepJson = () => {
-    const webhookUrl = step.webhookUrl || `${globalConfig.baseUrl}${step.slug}`;
-    const stepData = {
-      stepId: step.id,
-      slug: step.slug,
-      title: step.title,
-      phase: step.phase,
-      completed: step.completed,
-      webhookUrl: webhookUrl,
-      checklist: step.tasks,
-      formData: step.formData || {},
-      payload: compiledPayload,
-    };
-
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(stepData, null, 2));
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(rawStepPayload, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute('download', `step-${step.id}-${step.slug}.json`);
+    downloadAnchor.setAttribute('download', `n8n-${step.slug}-raw-input.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
   };
 
-  // Run automated helper trigger in background silently
+  // Run webhook payload transmission to n8n
   const handleRunAutomation = async () => {
     setIsTriggering(true);
     setAutomationSuccess(null);
     try {
-      const res = await onTriggerWebhook(step.id, compiledPayload);
+      const res = await onTriggerWebhook(step.id, rawStepPayload);
       if (res && res.status >= 200 && res.status < 300) {
-        setAutomationSuccess(`Helper automation executed successfully (${res.status} OK)!`);
+        setAutomationSuccess(`Raw input payload delivered to n8n webhook (${res.status} OK)!`);
       } else {
-        setAutomationSuccess('Helper automation triggered (background request sent).');
+        setAutomationSuccess('Raw input payload sent to n8n webhook endpoint.');
       }
     } catch {
-      setAutomationSuccess('Helper automation triggered (background request sent).');
+      setAutomationSuccess('Payload sent to n8n webhook endpoint.');
     } finally {
       setIsTriggering(false);
       setTimeout(() => setAutomationSuccess(null), 4000);
@@ -116,11 +91,18 @@ export const StepContent: React.FC<StepContentProps> = ({
       {/* Step Header Banner */}
       <StepIllustration stepId={step.id} title={step.title} phase={step.phase} />
 
-      {/* Description */}
-      <div className="bg-[#13151B] border border-[#1E222B] rounded-xl p-4">
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          {step.description}
-        </p>
+      {/* Scope Discipline Banner */}
+      <div className="bg-[#13151B] border border-cyan-500/20 rounded-xl p-4 flex items-start gap-3">
+        <Sparkles className="h-5 w-5 text-cyan-400 shrink-0 mt-0.5" />
+        <div className="text-xs text-slate-300 space-y-1">
+          <div className="font-semibold text-cyan-300 flex items-center gap-2">
+            <span>Data Ingestion Layer (Strict Scope)</span>
+            <span className="text-[10px] bg-cyan-950 text-cyan-400 px-2 py-0.5 rounded border border-cyan-800">No AI Processing Here</span>
+          </div>
+          <p className="text-slate-400 text-[11px] leading-relaxed">
+            {step.description} Answers are stored raw, without AI rewriting or assumptions.
+          </p>
+        </div>
       </div>
 
       {/* Helper Automation & JSON Download Action Bar */}
@@ -128,10 +110,10 @@ export const StepContent: React.FC<StepContentProps> = ({
         <div>
           <h4 className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
             <Zap className="h-4 w-4 text-cyan-400" />
-            Project Automation & Helper Data
+            n8n Webhook Intake Delivery
           </h4>
           <p className="text-[11px] text-slate-400 mt-0.5">
-            Download step JSON package or run background automation helper for this step.
+            Package step answers into standardized JSON and send to your n8n AI pipeline.
           </p>
         </div>
 
@@ -139,10 +121,10 @@ export const StepContent: React.FC<StepContentProps> = ({
           <button
             onClick={handleDownloadStepJson}
             className="flex-1 sm:flex-initial px-3.5 py-2 bg-[#161822] hover:bg-cyan-950/40 text-cyan-300 hover:text-cyan-200 rounded-xl text-xs font-semibold border border-[#1E222B] hover:border-cyan-500/40 flex items-center justify-center gap-1.5 transition-all shadow-sm"
-            title="Download JSON data file for this step"
+            title="Download raw input JSON file formatted for n8n"
           >
             <Download className="h-3.5 w-3.5 text-cyan-400" />
-            <span>Download Step JSON</span>
+            <span>Download JSON</span>
           </button>
 
           <button
@@ -155,7 +137,7 @@ export const StepContent: React.FC<StepContentProps> = ({
             ) : (
               <Zap className="h-3.5 w-3.5" />
             )}
-            <span>Run Helper</span>
+            <span>Send to n8n</span>
           </button>
         </div>
       </div>
@@ -177,18 +159,6 @@ export const StepContent: React.FC<StepContentProps> = ({
       {/* User Focused Tabs Bar */}
       <div className="flex items-center gap-2 border-b border-[#1E222B] pb-2 overflow-x-auto no-scrollbar">
         <button
-          onClick={() => setActiveTab('checklist')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'checklist'
-              ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20'
-              : 'bg-[#161822] text-slate-400 hover:text-slate-200 hover:bg-[#1E2230]'
-          }`}
-        >
-          <CheckSquare className="h-3.5 w-3.5" />
-          <span>Task Checklist ({completedTasks}/{step.tasks.length})</span>
-        </button>
-
-        <button
           onClick={() => setActiveTab('form')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
             activeTab === 'form'
@@ -197,16 +167,33 @@ export const StepContent: React.FC<StepContentProps> = ({
           }`}
         >
           <Sliders className="h-3.5 w-3.5" />
-          <span>Project Data & Notes</span>
+          <span>Questions & Raw Input Form</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('checklist')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
+            activeTab === 'checklist'
+              ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20'
+              : 'bg-[#161822] text-slate-400 hover:text-slate-200 hover:bg-[#1E2230]'
+          }`}
+        >
+          <CheckSquare className="h-3.5 w-3.5" />
+          <span>Step Checklist ({completedTasks}/{step.tasks.length})</span>
         </button>
       </div>
 
-      {/* Tab 1: Checklist */}
+      {/* Tab 1: Data Inputs Form */}
+      {activeTab === 'form' && (
+        <StepDataForm step={step} onUpdateFormData={onUpdateFormData} />
+      )}
+
+      {/* Tab 2: Checklist */}
       {activeTab === 'checklist' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-[#1E222B]">
             <h3 className="text-sm font-semibold text-slate-200">
-              Step Requirements & Objectives Checklist
+              Intake Preparation Checklist
             </h3>
             <button
               onClick={() => onToggleStepComplete(step.id)}
@@ -260,7 +247,7 @@ export const StepContent: React.FC<StepContentProps> = ({
               type="text"
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
-              placeholder="Add a custom sub-task for this step..."
+              placeholder="Add a custom intake task..."
               className="flex-1 px-3 py-2 bg-[#0A0B0E] border border-[#1E222B] rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500"
             />
             <button
@@ -274,11 +261,6 @@ export const StepContent: React.FC<StepContentProps> = ({
         </div>
       )}
 
-      {/* Tab 2: Data Inputs Form */}
-      {activeTab === 'form' && (
-        <StepDataForm step={step} onUpdateFormData={onUpdateFormData} />
-      )}
-
       {/* Bottom Stepper Navigation Bar */}
       <div className="pt-6 border-t border-[#1E222B] flex items-center justify-between">
         <button
@@ -287,10 +269,10 @@ export const StepContent: React.FC<StepContentProps> = ({
           className="px-5 py-2.5 rounded-xl bg-transparent hover:bg-[#161822] text-slate-400 hover:text-slate-200 text-xs font-semibold flex items-center gap-2 transition-all disabled:opacity-30 disabled:pointer-events-none border border-transparent hover:border-[#1E222B]"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Previous</span>
+          <span>Previous Step</span>
         </button>
 
-        <span className="text-xs font-mono text-slate-500">
+        <span className="text-xs font-mono text-slate-400 font-medium">
           Step {step.id} of {totalSteps}
         </span>
 
@@ -299,11 +281,12 @@ export const StepContent: React.FC<StepContentProps> = ({
           disabled={step.id >= totalSteps}
           className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-cyan-500/20 transition-all disabled:opacity-30 disabled:pointer-events-none"
         >
-          <span>Next</span>
+          <span>Next Step</span>
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>
     </div>
   );
 };
+
 

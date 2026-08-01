@@ -1,6 +1,6 @@
 {
   "name": "Software Workflow Stepper",
-  "description": "An interactive 22-step software development workflow stepper with n8n webhook triggers, step payload configuration, and real-time execution tracking.",
+  "description": "Structured Project Discovery Data Collection Workflow (n8n Input Layer) for gathering clean, raw input for Idea, Requirements, and User Flows.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

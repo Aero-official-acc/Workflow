@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileJson, Webhook, RotateCcw, CheckCircle2, ChevronRight, Layers, Search } from 'lucide-react';
+import { FileJson, Webhook, RotateCcw, Search, Code, Sparkles } from 'lucide-react';
 import { WorkflowProjectState } from '../types';
 
 interface HeaderProps {
@@ -36,14 +36,14 @@ export const Header: React.FC<HeaderProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-base font-bold text-white tracking-tight">
-                {state.projectName || 'Software Workflow Stepper'}
+                {state.projectName || 'Project Discovery Data Collector'}
               </h1>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono font-medium">
-                v{state.version}
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono font-bold">
+                n8n Input Layer
               </span>
             </div>
             <p className="text-xs text-slate-400 line-clamp-1 max-w-md">
-              {state.projectDescription}
+              Raw Data Ingestion → Package JSON → n8n AI Reasoning Pipeline
             </p>
           </div>
         </div>
@@ -55,11 +55,11 @@ export const Header: React.FC<HeaderProps> = ({
             <select
               value={state.currentStepId}
               onChange={(e) => onSelectStep(Number(e.target.value))}
-              className="w-full pl-9 pr-8 py-1.5 bg-[#13151B] border border-[#1E222B] rounded-lg text-xs text-slate-200 focus:outline-none focus:border-cyan-500 appearance-none cursor-pointer"
+              className="w-full pl-9 pr-8 py-1.5 bg-[#13151B] border border-[#1E222B] rounded-lg text-xs text-slate-200 focus:outline-none focus:border-cyan-500 appearance-none cursor-pointer font-medium"
             >
               {state.steps.map((step) => (
                 <option key={step.id} value={step.id} className="bg-[#13151B] text-slate-200">
-                  Step {step.id}: {step.title} {step.completed ? '✓' : ''} ({step.phase})
+                  {step.title} {step.completed ? '✓' : ''}
                 </option>
               ))}
             </select>
@@ -77,7 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
               />
             </div>
             <span className="text-xs font-semibold text-cyan-400 font-mono whitespace-nowrap">
-              {completedCount}/22 ({progressPercent}%)
+              {completedCount}/{state.steps.length} ({progressPercent}%)
             </span>
           </div>
         </div>
@@ -87,34 +87,34 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onOpenPhaseOverview}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13151B] hover:bg-[#1C202A] text-slate-300 hover:text-white border border-[#1E222B] hover:border-cyan-500/30 text-xs font-medium transition-colors"
-            title="View 22-Step SDLC Pipeline Overview"
+            title="n8n AI Role & Scope Overview"
           >
-            <Layers className="h-3.5 w-3.5 text-cyan-400" />
-            <span className="hidden sm:inline">Phases Overview</span>
+            <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
+            <span className="hidden sm:inline">Discovery Workflow</span>
           </button>
 
           <button
             onClick={onOpenJsonModal}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13151B] hover:bg-[#1C202A] text-slate-300 hover:text-white border border-[#1E222B] hover:border-cyan-500/30 text-xs font-medium transition-colors"
-            title="Export or Import Project State JSON"
+            title="Export or Import n8n Intake JSON & Workflow Template"
           >
             <FileJson className="h-3.5 w-3.5 text-blue-400" />
-            <span className="hidden sm:inline">Project JSON</span>
+            <span className="hidden sm:inline">n8n JSON Payload</span>
           </button>
 
           <button
             onClick={onOpenN8nSettings}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13151B] hover:bg-[#1C202A] text-slate-300 hover:text-white border border-[#1E222B] hover:border-cyan-500/30 text-xs font-medium transition-colors"
-            title="Helper Automation Webhook Settings"
+            title="Configure n8n Webhook Endpoint Base URL"
           >
-            <Webhook className="h-3.5 w-3.5 text-cyan-400" />
-            <span className="hidden sm:inline">Automation Config</span>
+            <Code className="h-3.5 w-3.5 text-cyan-400" />
+            <span className="hidden sm:inline">n8n Config</span>
           </button>
 
           <button
             onClick={onResetState}
             className="p-1.5 rounded-lg bg-[#13151B] hover:bg-rose-950/40 text-slate-400 hover:text-rose-400 border border-[#1E222B] hover:border-rose-500/30 text-xs transition-colors"
-            title="Reset Workflow State to Defaults"
+            title="Reset Project Discovery Intake Form"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -123,3 +123,4 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
   );
 };
+

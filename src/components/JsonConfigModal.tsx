@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { X, FileJson, Copy, Check, Download, Upload, AlertCircle, Save } from 'lucide-react';
+import { X, FileJson, Copy, Check, Download, Upload, AlertCircle, Save, Workflow } from 'lucide-react';
 import { WorkflowProjectState } from '../types';
+import { buildCombinedDiscoveryPayload, generateN8nWorkflowJsonTemplate } from '../utils/payloadBuilder';
 
 interface JsonConfigModalProps {
   isOpen: boolean;
@@ -17,21 +18,37 @@ export const JsonConfigModal: React.FC<JsonConfigModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const [jsonString, setJsonString] = useState(JSON.stringify(state, null, 2));
+  const [activeTab, setActiveTab] = useState<'discoveryPayload' | 'n8nWorkflowTemplate' | 'fullAppState'>('discoveryPayload');
+  const [jsonString, setJsonString] = useState(() => JSON.stringify(buildCombinedDiscoveryPayload(state), null, 2));
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
+  const handleSwitchTab = (tab: 'discoveryPayload' | 'n8nWorkflowTemplate' | 'fullAppState') => {
+    setActiveTab(tab);
+    setError(null);
+    if (tab === 'discoveryPayload') {
+      setJsonString(JSON.stringify(buildCombinedDiscoveryPayload(state), null, 2));
+    } else if (tab === 'n8nWorkflowTemplate') {
+      setJsonString(JSON.stringify(generateN8nWorkflowJsonTemplate(), null, 2));
+    } else {
+      setJsonString(JSON.stringify(state, null, 2));
+    }
+  };
+
   const handleApply = () => {
     try {
       const parsed = JSON.parse(jsonString);
-      if (!parsed || !Array.isArray(parsed.steps)) {
-        throw new Error("Invalid format: Root JSON must include a 'steps' array.");
+      if (activeTab === 'fullAppState') {
+        if (!parsed || !Array.isArray(parsed.steps)) {
+          throw new Error("Invalid format: Root JSON must include a 'steps' array.");
+        }
+        onUpdateFullState(parsed as WorkflowProjectState);
+        setSavedSuccess(true);
+        setTimeout(() => setSavedSuccess(false), 2000);
+      } else {
+        setError("Note: You are viewing a payload export tab. Switch to 'Full App State' tab to apply JSON modifications to the application.");
       }
-      onUpdateFullState(parsed as WorkflowProjectState);
-      setError(null);
-      setSavedSuccess(true);
-      setTimeout(() => setSavedSuccess(false), 2000);
     } catch (err: any) {
       setError(err?.message || "Invalid JSON formatting");
     }
@@ -44,11 +61,17 @@ export const JsonConfigModal: React.FC<JsonConfigModalProps> = ({
   };
 
   const handleDownload = () => {
+    const filename = activeTab === 'discoveryPayload' 
+      ? 'project_discovery_payload.json' 
+      : activeTab === 'n8nWorkflowTemplate' 
+      ? 'n8n_discovery_workflow_template.json' 
+      : 'project_discovery_app_state.json';
+
     const blob = new Blob([jsonString], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${state.projectName.toLowerCase().replace(/\s+/g, '-')}-workflow-config.json`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -82,10 +105,10 @@ export const JsonConfigModal: React.FC<JsonConfigModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-white">
-                JSON Workflow Configuration Manager
+                n8n Payload & JSON Export Manager
               </h2>
               <p className="text-xs text-slate-400">
-                Directly view, edit, import, or export the full 22-step workflow data model
+                Package raw intake JSON for n8n or download the pre-built n8n AI workflow template
               </p>
             </div>
           </div>
@@ -95,6 +118,45 @@ export const JsonConfigModal: React.FC<JsonConfigModalProps> = ({
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
           >
             <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Tab Switcher */}
+        <div className="px-6 pt-3 bg-[#0A0B0E] border-b border-[#1E222B] flex items-center gap-2 overflow-x-auto">
+          <button
+            onClick={() => handleSwitchTab('discoveryPayload')}
+            className={`px-4 py-2 rounded-t-xl text-xs font-semibold flex items-center gap-2 transition-all border-t border-x ${
+              activeTab === 'discoveryPayload'
+                ? 'bg-[#0F1115] border-[#1E222B] text-cyan-400'
+                : 'bg-transparent border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <FileJson className="h-3.5 w-3.5" />
+            <span>Combined Discovery Payload (n8n JSON)</span>
+          </button>
+
+          <button
+            onClick={() => handleSwitchTab('n8nWorkflowTemplate')}
+            className={`px-4 py-2 rounded-t-xl text-xs font-semibold flex items-center gap-2 transition-all border-t border-x ${
+              activeTab === 'n8nWorkflowTemplate'
+                ? 'bg-[#0F1115] border-[#1E222B] text-cyan-400'
+                : 'bg-transparent border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Workflow className="h-3.5 w-3.5" />
+            <span>n8n Workflow Export (.json)</span>
+          </button>
+
+          <button
+            onClick={() => handleSwitchTab('fullAppState')}
+            className={`px-4 py-2 rounded-t-xl text-xs font-semibold flex items-center gap-2 transition-all border-t border-x ${
+              activeTab === 'fullAppState'
+                ? 'bg-[#0F1115] border-[#1E222B] text-cyan-400'
+                : 'bg-transparent border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Save className="h-3.5 w-3.5" />
+            <span>Full App State Config</span>
           </button>
         </div>
 
@@ -121,7 +183,7 @@ export const JsonConfigModal: React.FC<JsonConfigModalProps> = ({
                 setJsonString(e.target.value);
                 setError(null);
               }}
-              rows={18}
+              rows={16}
               className="w-full p-4 bg-[#0A0B0E] border border-[#1E222B] rounded-xl text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500 leading-relaxed font-normal"
             />
           </div>
@@ -149,7 +211,7 @@ export const JsonConfigModal: React.FC<JsonConfigModalProps> = ({
               className="px-3 py-1.5 rounded-lg bg-[#161822] hover:bg-[#1E2230] text-slate-300 hover:text-white text-xs font-medium border border-[#1E222B] flex items-center gap-1.5 transition-colors"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? 'Copied' : 'Copy'}</span>
+              <span>{copied ? 'Copied' : 'Copy Payload'}</span>
             </button>
           </div>
 
@@ -158,18 +220,21 @@ export const JsonConfigModal: React.FC<JsonConfigModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-colors"
             >
-              Cancel
+              Close
             </button>
-            <button
-              onClick={handleApply}
-              className="px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-cyan-500/20 transition-all"
-            >
-              <Save className="h-3.5 w-3.5" />
-              <span>Apply JSON Changes</span>
-            </button>
+            {activeTab === 'fullAppState' && (
+              <button
+                onClick={handleApply}
+                className="px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-cyan-500/20 transition-all"
+              >
+                <Save className="h-3.5 w-3.5" />
+                <span>Apply State Changes</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
     </div>
   );
 };
+

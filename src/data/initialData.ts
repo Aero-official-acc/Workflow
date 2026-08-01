@@ -1,19 +1,19 @@
 import { WorkflowProjectState } from "../types";
 import defaultConfig from "./workflowConfig.json";
 
-const STORAGE_KEY = "software_workflow_stepper_state_v1";
+const STORAGE_KEY = "project_discovery_intake_state_v2";
 
 export function getInitialWorkflowState(): WorkflowProjectState {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (parsed && Array.isArray(parsed.steps) && parsed.steps.length === 22) {
+      if (parsed && Array.isArray(parsed.steps) && parsed.steps.length === 3) {
         return parsed;
       }
     }
   } catch (err) {
-    console.warn("Failed to load workflow state from localStorage, using default:", err);
+    console.warn("Failed to load project discovery state from localStorage, using default:", err);
   }
   return defaultConfig as unknown as WorkflowProjectState;
 }
