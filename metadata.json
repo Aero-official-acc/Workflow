@@ -1,0 +1,6 @@
+{
+  "name": "Software Workflow Stepper",
+  "description": "An interactive 22-step software development workflow stepper with n8n webhook triggers, step payload configuration, and real-time execution tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
